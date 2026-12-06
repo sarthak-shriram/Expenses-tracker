@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spend Tracker: History</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#eef2f1;--sf:#fff;--tx:#14231f;--mu:#5d6f69;--ln:#d5dedb;--ac:#0f6b57;--ac2:#e9f3f0;--dn:#b3382c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a17;--sf:#17261f;--tx:#e8f1ee;--mu:#93a8a1;--ln:#264037;--ac:#4cc3a2;--ac2:#1b3128;--dn:#ff8a7a}}
+:root[data-theme="dark"]{--bg:#0f1a17;--sf:#17261f;--tx:#e8f1ee;--mu:#93a8a1;--ln:#264037;--ac:#4cc3a2;--ac2:#1b3128;--dn:#ff8a7a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 16px/1.45 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:620px;margin:0 auto;padding:16px 16px 48px}
+h2{font-size:1.05rem;margin:0 0 12px;font-weight:600}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:16px;margin-bottom:14px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.top button{width:42px;height:42px;border-radius:50%;border:1px solid var(--ln);background:var(--sf);color:var(--tx);font-size:1.2rem;cursor:pointer}
+.mon{font-weight:600;font-size:1.05rem;text-align:center}
+.total{font-size:3rem;font-weight:800;letter-spacing:-.03em;line-height:1;text-align:center;margin:18px 0 4px}
+.sub{text-align:center;color:var(--mu);font-size:.9rem}
+form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+form .w{grid-column:1/-1}
+label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--mu)}
+input,select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px;width:100%}
+button.pri{grid-column:1/-1;font:inherit;font-weight:600;background:var(--ac);color:#fff;border:0;border-radius:10px;padding:12px;cursor:pointer}
+:root[data-theme="dark"] button.pri{color:#0f1a17}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button.pri{color:#0f1a17}}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.row{margin-bottom:12px}.sub2{margin-left:14px}.sub2 .bar{height:7px}
+.rh{display:flex;justify-content:space-between;font-size:.92rem;margin-bottom:4px}
+.rh span:last-child{color:var(--mu)}
+.bar{height:10px;background:var(--ac2);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px}
+.hist{display:flex;align-items:flex-end;gap:8px;height:130px}
+.hist button{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;background:none;border:0;color:var(--mu);font:inherit;font-size:.75rem;cursor:pointer;padding:0}
+.hist b{display:block;width:100%;background:var(--ln);border-radius:6px 6px 0 0;min-height:3px}
+.hist .on b{background:var(--ac)}
+.hist .on{color:var(--tx);font-weight:600}
+.it{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--ln)}
+.it:first-of-type{border-top:0}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.it div{flex:1;min-width:0}
+.it small{display:block;color:var(--mu)}
+.it strong{white-space:nowrap}
+.del{background:none;border:0;color:var(--mu);font-size:1.1rem;cursor:pointer;padding:6px}
+.del:hover{color:var(--dn)}
+.empty{color:var(--mu);text-align:center;padding:12px 0}
+.cur{width:auto;padding:4px 6px;font-size:.85rem}
+
+nav{display:flex;gap:8px;margin-bottom:14px}
+nav a{flex:1;text-align:center;padding:10px;border-radius:10px;border:1px solid var(--ln);background:var(--sf);color:var(--tx);text-decoration:none;font-weight:600;font-size:.95rem}
+nav a.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+:root[data-theme="dark"] nav a.on{color:#0f1a17}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) nav a.on{color:#0f1a17}}
+.flt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.flt .w{grid-column:1/-1}
+.sum{display:flex;justify-content:space-between;align-items:baseline;margin:2px 4px 10px}
+.sum strong{font-size:1.4rem}
+.day{display:flex;justify-content:space-between;font-size:.85rem;color:var(--mu);padding:10px 0 4px;border-top:1px solid var(--ln);margin-top:6px}
+.day:first-child{border-top:0;margin-top:0}
+.it{border-top:0!important}
+button.sec{font:inherit;background:var(--sf);color:var(--tx);border:1px solid var(--ln);border-radius:10px;padding:10px;cursor:pointer;width:100%;margin-top:4px}
+</style>
+</head>
+<body>
+<main>
+  <nav><a href="/">Add &amp; summary</a><a href="/history.html" class="on">History</a></nav>
+  <div class="card">
+    <h2>Previous entries</h2>
+    <div class="flt">
+      <label>Month<select id="fm"></select></label>
+      <label>Category<select id="fc"></select></label>
+      <label class="w">Search notes<input id="fq" type="search" placeholder="e.g. rent, dinner, auto"></label>
+    </div>
+  </div>
+  <div class="sum"><span id="cnt" class="sub"></span><strong id="tot"></strong></div>
+  <div class="card" id="list"></div>
+  <button class="sec" id="exp">Download as CSV</button>
+  <div class="sub" id="st" role="status" style="margin-top:10px"></div>
+</main>
+<script src="/supabase.js"></script>
+<script src="/config.js"></script>
+<script src="/auth.js"></script>
+<script>
+const CATS={Lunch:'#e08a2c',Dinner:'#c4572a',Snacks:'#e5b13a',Transport:'#2f7fd1',Bills:'#8a5cd6',Shopping:'#d1456f',Health:'#2ba37d',Entertainment:'#c9a227',Other:'#7b8b86'};
+const $=id=>document.getElementById(id);
+const esc=s=>(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let data=[],cur='\u20b9';try{cur=localStorage.getItem('spend:cur')||cur}catch(e){}
+const money=n=>cur+n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+const status=m=>{$('st').textContent=m||''};
+$('fc').innerHTML='<option value="">All categories</option>'+Object.keys(CATS).map(c=>`<option>${c}</option>`).join('');
+function filtered(){
+  const m=$('fm').value,c=$('fc').value,q=$('fq').value.trim().toLowerCase();
+  return data.filter(e=>(!m||e.date.startsWith(m))&&(!c||e.cat===c)&&(!q||(e.note+' '+e.cat).toLowerCase().includes(q)))
+    .sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+}
+function render(){
+  const rows=filtered(),tot=rows.reduce((s,e)=>s+e.amount,0);
+  $('cnt').textContent=rows.length+(rows.length===1?' entry':' entries');
+  $('tot').textContent=money(tot);
+  if(!rows.length){$('list').innerHTML='<div class="empty">No entries match.</div>';return}
+  let h='',last='',dayTot={};
+  rows.forEach(e=>dayTot[e.date]=(dayTot[e.date]||0)+e.amount);
+  rows.forEach(e=>{
+    if(e.date!==last){last=e.date;h+=`<div class="day"><span>${new Date(e.date+'T00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</span><span>${money(dayTot[e.date])}</span></div>`}
+    h+=`<div class="it"><span class="dot" style="background:${CATS[e.cat]||'#7b8b86'}"></span><div><span>${esc(e.note)||e.cat}</span><small>${e.cat}</small></div><strong>${money(e.amount)}</strong><button class="del" data-id="${e.id}" aria-label="Delete entry">\u2715</button></div>`;
+  });
+  $('list').innerHTML=h;
+  $('list').querySelectorAll('.del').forEach(b=>b.onclick=async()=>{
+    if(!confirm('Delete this entry?'))return;
+    try{await api('delete',{id:b.dataset.id});data=data.filter(e=>e.id!=b.dataset.id);render()}catch(err){status('Could not delete: '+err.message)}
+  });
+}
+function buildMonths(){
+  const ms=[...new Set(data.map(e=>e.date.slice(0,7)))].sort().reverse();
+  $('fm').innerHTML='<option value="">All months</option>'+ms.map(m=>`<option value="${m}">${new Date(m+'-01T00:00').toLocaleDateString(undefined,{month:'long',year:'numeric'})}</option>`).join('');
+}
+['fm','fc'].forEach(i=>$(i).onchange=render);$('fq').oninput=render;
+$('exp').onclick=()=>{
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const csv='Date,Category,Note,Amount\n'+filtered().map(e=>[e.date,e.cat,q(e.note),e.amount].join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='expenses.csv';a.click();
+};
+(async()=>{
+  status('Loading\u2026');
+  try{data=(await api('list')).expenses;status('');buildMonths()}catch(err){status('Could not load expenses: '+err.message)}
+  render();
+})();
+</script>
+</body>
+</html>
