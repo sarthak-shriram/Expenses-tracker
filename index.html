@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spend Tracker</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#eef2f1;--sf:#fff;--tx:#14231f;--mu:#5d6f69;--ln:#d5dedb;--ac:#0f6b57;--ac2:#e9f3f0;--dn:#b3382c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a17;--sf:#17261f;--tx:#e8f1ee;--mu:#93a8a1;--ln:#264037;--ac:#4cc3a2;--ac2:#1b3128;--dn:#ff8a7a}}
+:root[data-theme="dark"]{--bg:#0f1a17;--sf:#17261f;--tx:#e8f1ee;--mu:#93a8a1;--ln:#264037;--ac:#4cc3a2;--ac2:#1b3128;--dn:#ff8a7a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 16px/1.45 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:620px;margin:0 auto;padding:16px 16px 48px}
+h2{font-size:1.05rem;margin:0 0 12px;font-weight:600}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:16px;margin-bottom:14px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.top button{width:42px;height:42px;border-radius:50%;border:1px solid var(--ln);background:var(--sf);color:var(--tx);font-size:1.2rem;cursor:pointer}
+.mon{font-weight:600;font-size:1.05rem;text-align:center}
+.total{font-size:3rem;font-weight:800;letter-spacing:-.03em;line-height:1;text-align:center;margin:18px 0 4px}
+.sub{text-align:center;color:var(--mu);font-size:.9rem}
+form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+form .w{grid-column:1/-1}
+label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--mu)}
+input,select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px;width:100%}
+button.pri{grid-column:1/-1;font:inherit;font-weight:600;background:var(--ac);color:#fff;border:0;border-radius:10px;padding:12px;cursor:pointer}
+:root[data-theme="dark"] button.pri{color:#0f1a17}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button.pri{color:#0f1a17}}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.row{margin-bottom:12px}.sub2{margin-left:14px}.sub2 .bar{height:7px}
+.rh{display:flex;justify-content:space-between;font-size:.92rem;margin-bottom:4px}
+.rh span:last-child{color:var(--mu)}
+.bar{height:10px;background:var(--ac2);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px}
+.hist{display:flex;align-items:flex-end;gap:8px;height:130px}
+.hist button{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;background:none;border:0;color:var(--mu);font:inherit;font-size:.75rem;cursor:pointer;padding:0}
+.hist b{display:block;width:100%;background:var(--ln);border-radius:6px 6px 0 0;min-height:3px}
+.hist .on b{background:var(--ac)}
+.hist .on{color:var(--tx);font-weight:600}
+.it{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--ln)}
+.it:first-of-type{border-top:0}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.it div{flex:1;min-width:0}
+.it small{display:block;color:var(--mu)}
+.it strong{white-space:nowrap}
+.del{background:none;border:0;color:var(--mu);font-size:1.1rem;cursor:pointer;padding:6px}
+.del:hover{color:var(--dn)}
+.empty{color:var(--mu);text-align:center;padding:12px 0}
+.cur{width:auto;padding:4px 6px;font-size:.85rem}
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <div class="top">
+      <button id="prev" aria-label="Previous month">‹</button>
+      <div class="mon" id="mon"></div>
+      <button id="next" aria-label="Next month">›</button>
+    </div>
+    <div class="total" id="total"></div>
+    <div class="sub" id="count"></div>
+  </div>
+
+  <div class="card">
+    <h2>Add an expense</h2>
+    <form id="f">
+      <label>Amount<input id="amt" type="number" inputmode="decimal" step="0.01" min="0.01" required placeholder="0.00"></label>
+      <label>Date<input id="dt" type="date" required></label>
+      <label class="w">Category<select id="cat"></select></label>
+      <label class="w">Note (optional)<input id="note" type="text" maxlength="60" placeholder="e.g. Weekly groceries"></label>
+      <button class="pri" type="submit">Save expense</button>
+    </form>
+  </div>
+
+  <div class="card"><h2>By category</h2><div id="cats"></div></div>
+  <div class="card"><h2>Month by month</h2><div class="hist" id="hist"></div></div>
+  <div class="card"><h2>Expenses this month</h2><div id="list"></div></div>
+
+  <div class="sub" id="st" role="status"></div>
+  <div class="sub">Currency <select class="cur" id="cur"><option>₹</option><option>$</option><option>€</option><option>£</option></select></div>
+</main>
+<script>
+const CATS={Lunch:'#e08a2c',Dinner:'#c4572a',Snacks:'#e5b13a',Transport:'#2f7fd1',Bills:'#8a5cd6',Shopping:'#d1456f',Health:'#2ba37d',Entertainment:'#c9a227',Other:'#7b8b86'};
+const FOOD=['Lunch','Dinner','Snacks'];
+
+let data=[],cur='₹',view=new Date();view.setDate(1);
+const $=id=>document.getElementById(id);
+function load(){try{cur=localStorage.getItem('spend:cur')||'₹'}catch(e){}}
+function save(){try{localStorage.setItem('spend:cur',cur)}catch(e){}}
+const status=m=>{$('st').textContent=m||''};
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+const money=n=>cur+n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function render(){
+  const k=key(view),mine=data.filter(e=>e.date.startsWith(k));
+  const sum=a=>a.reduce((s,e)=>s+e.amount,0),tot=sum(mine);
+  $('mon').textContent=view.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+  $('total').textContent=money(tot);
+  $('count').textContent=mine.length?mine.length+(mine.length===1?' expense':' expenses')+' this month':'Nothing spent yet this month';
+  const by={};mine.forEach(e=>by[e.cat]=(by[e.cat]||0)+e.amount);
+  const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]);
+  const fv=FOOD.reduce((s,c)=>s+(by[c]||0),0);
+  const top=Object.entries(by).filter(([c])=>!FOOD.includes(c));if(fv)top.push(['Food',fv]);top.sort((a,b)=>b[1]-a[1]);
+  const r=(c,v,col,sub)=>`<div class="row${sub?' sub2':''}"><div class="rh"><span>${c}</span><span>${money(v)} · ${Math.round(v/tot*100)}%</span></div><div class="bar"><i style="width:${v/tot*100}%;background:${col}"></i></div></div>`;
+  $('cats').innerHTML=top.length?top.map(([c,v])=>c==='Food'?r('Food',v,'#e08a2c')+FOOD.filter(f=>by[f]).map(f=>r(f,by[f],CATS[f],1)).join(''):r(c,v,CATS[c])).join(''):'<div class="empty">Add an expense to see your categories.</div>';
+  const ms=[];for(let i=5;i>=0;i--){const d=new Date(view.getFullYear(),view.getMonth()-i,1);ms.push({d,t:sum(data.filter(e=>e.date.startsWith(key(d))))})}
+  const mx=Math.max(...ms.map(m=>m.t),1);
+  $('hist').innerHTML=ms.map((m,i)=>`<button class="${i==5?'on':''}" data-i="${i}" aria-label="${m.d.toLocaleDateString(undefined,{month:'long'})}: ${money(m.t)}"><span>${m.t?Math.round(m.t):''}</span><b style="height:${m.t/mx*80}px"></b><span>${m.d.toLocaleDateString(undefined,{month:'short'})}</span></button>`).join('');
+  $('hist').querySelectorAll('button').forEach(b=>b.onclick=()=>{view=ms[b.dataset.i].d;render()});
+  $('list').innerHTML=mine.length?mine.sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).map(e=>`<div class="it"><span class="dot" style="background:${CATS[e.cat]}"></span><div><span>${esc(e.note)||e.cat}</span><small>${e.cat} · ${new Date(e.date+'T00:00').toLocaleDateString(undefined,{day:'numeric',month:'short'})}</small></div><strong>${money(e.amount)}</strong><button class="del" data-id="${e.id}" aria-label="Delete expense">✕</button></div>`).join(''):'<div class="empty">No expenses in this month.</div>';
+  $('list').querySelectorAll('.del').forEach(b=>b.onclick=async()=>{try{await api('delete',{id:b.dataset.id});data=data.filter(e=>e.id!=b.dataset.id);render()}catch(err){status('Could not delete: '+err.message)}});
+}
+const esc=s=>(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('cat').innerHTML='<optgroup label="Food">'+FOOD.map(c=>`<option>${c}</option>`).join('')+'</optgroup>'+Object.keys(CATS).filter(c=>!FOOD.includes(c)).map(c=>`<option>${c}</option>`).join('');
+$('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);render()};
+$('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);render()};
+$('cur').onchange=e=>{cur=e.target.value;save();render()};
+let PIN='';try{PIN=sessionStorage.getItem('spend:pin')||''}catch(e){}
+async function api(action,body){
+  const r=await fetch('api.php?action='+action,{method:body?'POST':'GET',headers:{'Content-Type':'application/json','X-Pin':PIN},body:body?JSON.stringify(body):undefined});
+  if(r.status===401){PIN=prompt('Enter your PIN')||'';try{sessionStorage.setItem('spend:pin',PIN)}catch(e){}if(PIN)return api(action,body);throw new Error('PIN required')}
+  const j=await r.json().catch(()=>null);
+  if(!r.ok||!j||j.error)throw new Error((j&&j.error)||'Server error');
+  return j;
+}
+$('f').onsubmit=async e=>{e.preventDefault();
+  const en={amount:parseFloat($('amt').value),date:$('dt').value,cat:$('cat').value,note:$('note').value.trim()};
+  try{const j=await api('add',en);en.id=j.id;data.push(en)}catch(err){status('Could not save: '+err.message);return}
+  status('');view=new Date(en.date+'T00:00');view.setDate(1);
+  $('amt').value='';$('note').value='';$('amt').focus();render()};
+async function init(){
+  status('Loading\u2026');
+  try{const j=await api('list');data=j.expenses;status('');
+    if(data.length){const l=data.map(e=>e.date).sort().pop();view=new Date(l+'T00:00');view.setDate(1)}
+  }catch(err){status('Could not load expenses: '+err.message)}
+  render()}
+load();$('cur').value=cur;$('dt').value=today();render();init();
+</script>
+</body>
+</html>
