@@ -1,6 +1,0 @@
-{
-  "name": "spend-tracker",
-  "version": "2.0.0",
-  "private": true,
-  "description": "Static site; data lives in Supabase (no server code, no dependencies)."
-}
